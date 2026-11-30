@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import nodePath from "node:path";
 import test from "node:test";
 
 const {
@@ -24,7 +25,127 @@ test("extractObservedPathsFromToolResult recovers file matches from details and 
   assert.deepEqual(result, ["src/lib/file.ts", "src/lib/other.ts"]);
 });
 
+test("extractObservedPathsFromToolResult recovers a find output list of bare paths", () => {
+  const result = extractObservedPathsFromToolResult(
+    "find",
+    undefined,
+    [{ type: "text", text: "src/index.ts\nsrc/lib/shorten.ts" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["src/index.ts", "src/lib/shorten.ts"]);
+});
+
+test("extractObservedPathsFromToolResult keeps find files and drops directory entries", () => {
+  const result = extractObservedPathsFromToolResult(
+    "find",
+    undefined,
+    [{ type: "text", text: "./src/lib/plain.ts\ndocs/\n" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["src/lib/plain.ts"]);
+});
+
+test("extractObservedPathsFromToolResult recovers an ls entry list with a directory entry", () => {
+  const result = extractObservedPathsFromToolResult(
+    "ls",
+    undefined,
+    [{ type: "text", text: "src/\npackage.json\nREADME.md\n.git/" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["package.json", "README.md"]);
+});
+
+test("extractObservedPathsFromToolResult resolves absolute listing entries against cwd", () => {
+  const cwd = nodePath.resolve(nodePath.parse(process.cwd()).root, "repo");
+  const inside = nodePath.join(cwd, "lib", "observed-files.ts");
+  const outside = nodePath.resolve(nodePath.parse(cwd).root, "other-root", "outside.ts");
+  const text = [inside, outside].map((entry) => entry.split(nodePath.sep).join("/")).join("\n");
+
+  assert.deepEqual(extractObservedPathsFromToolResult("find", undefined, [{ type: "text", text }], cwd), [
+    "lib/observed-files.ts",
+    outside.split(nodePath.sep).join("/"),
+  ]);
+});
+
+test("extractObservedPathsFromToolResult deduplicates listing entries", () => {
+  const result = extractObservedPathsFromToolResult(
+    "find",
+    undefined,
+    [{ type: "text", text: "src/index.ts\n./src/index.ts\nsrc/index.ts" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["src/index.ts"]);
+});
+
+test("extractObservedPathsFromToolResult ignores listing prose and notice lines", () => {
+  const result = extractObservedPathsFromToolResult(
+    "find",
+    undefined,
+    [
+      {
+        type: "text",
+        text: "No files found matching pattern\n\n[1000 results limit reached. Use limit=2000 for more, or refine pattern]",
+      },
+    ],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, []);
+});
+
+test("extractObservedPathsFromToolResult ignores listing output with no path shape", () => {
+  const result = extractObservedPathsFromToolResult(
+    "ls",
+    undefined,
+    [{ type: "text", text: "(empty directory)" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, []);
+});
+
+test("extractObservedPathsFromToolResult does not treat grep prose as bare paths", () => {
+  const result = extractObservedPathsFromToolResult(
+    "grep",
+    {},
+    [{ type: "text", text: "Found 3 matches\npackage.json" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, []);
+});
+
+test("extractObservedPathsFromToolCall ignores a directory path argument for listing tools", () => {
+  assert.deepEqual(extractObservedPathsFromToolCall("find", { pattern: "*.ts", path: "src" }, "C:/repo"), []);
+  assert.deepEqual(extractObservedPathsFromToolCall("ls", { path: "docs" }, "C:/repo"), []);
+});
+
+test("extractObservedPathsFromToolCall still captures the interactive tools' path argument", () => {
+  assert.deepEqual(extractObservedPathsFromToolCall("read", { path: "src/index.ts" }, "C:/repo"), [
+    "src/index.ts",
+  ]);
+  assert.deepEqual(extractObservedPathsFromToolCall("fff_multi_grep", { paths: ["src/a.ts"] }, "C:/repo"), [
+    "src/a.ts",
+  ]);
+  assert.deepEqual(extractObservedPathsFromToolCall("find_files", { path: "src/b.ts" }, "C:/repo"), [
+    "src/b.ts",
+  ]);
+});
+
 test("collectObservedFiles returns empty list when no tracked evidence exists", () => {
+  assert.deepEqual(extractObservedPathsFromToolResult("bash", {}, [{ type: "text", text: "src/a.ts" }], "C:/repo"), []);
+  assert.deepEqual(
+    extractObservedPathsFromToolResult("powershell", {}, [{ type: "text", text: "src/a.ts" }], "C:/repo"),
+    [],
+  );
+  collectObservedFilesEmpty();
+});
+
+function collectObservedFilesEmpty() {
   const result = collectObservedFiles(
     [
       {
@@ -44,7 +165,7 @@ test("collectObservedFiles returns empty list when no tracked evidence exists", 
   );
 
   assert.deepEqual(result, []);
-});
+}
 
 test("extractObservedPathsFromToolResult scans CRLF grep output without splitting lines", () => {
   const result = extractObservedPathsFromToolResult(
