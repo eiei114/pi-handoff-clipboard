@@ -6,6 +6,12 @@ This project follows semantic versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Pin development and smoke-test dependencies to Pi SDK 1.6.0 and refresh the recorded
+  `docs/pi-sdk-compatibility.md` / `docs/verification/pi-sdk-smoke.json` evidence; keep the
+  public peer ranges unchanged.
+
 ### Fixed
 
 - Show an error in the command UI when `/handoff:copy` cannot prepare the session context.
