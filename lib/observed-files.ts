@@ -9,9 +9,15 @@ export const TRACKED_TOOL_NAMES = new Set([
   "write",
   "edit",
   "grep",
+  "find",
+  "ls",
   "find_files",
   "fff_multi_grep",
 ]);
+
+// `find` and `ls` are Pi's read-only listing tools: their `path` argument is a
+// search root or directory, and their text output is a bare entry per line.
+const LISTING_TOOL_NAMES = new Set(["find", "ls"]);
 
 type JsonRecord = Record<string, unknown>;
 
@@ -99,7 +105,29 @@ function collectPathsFromUnknown(value: unknown, cwd: string, out: string[], see
   }
 }
 
-function collectPathsFromText(text: string, cwd: string, out: string[], seen: Set<string>): void {
+function toBareListingEntry(line: string): string | undefined {
+  const entry = line.trim();
+
+  if (entry.length === 0) {
+    return undefined;
+  }
+
+  // Directory entries ("src/"), lines with spaces, and prose or notice
+  // sentences ("No files found matching pattern") are not observed files.
+  if (entry.endsWith("/") || /\s/u.test(entry)) {
+    return undefined;
+  }
+
+  return entry;
+}
+
+function collectPathsFromText(
+  text: string,
+  cwd: string,
+  out: string[],
+  seen: Set<string>,
+  acceptBareEntries = false,
+): void {
   const lineMatchRegex = /^([^:\n]+\.[a-zA-Z0-9]+):(\d+)(?::|\b)/u;
   let start = 0;
 
@@ -115,17 +143,22 @@ function collectPathsFromText(text: string, cwd: string, out: string[], seen: Se
     }
     start = end + 1;
 
-    if (line.length === 0 || !line.includes(":") || !line.includes(".")) {
+    if (line.length === 0) {
       continue;
     }
 
-    line = line.trim();
-    const match = line.match(lineMatchRegex);
-    if (!match?.[1]) {
-      continue;
+    if (line.includes(":") && line.includes(".")) {
+      line = line.trim();
+      const match = line.match(lineMatchRegex);
+      if (match?.[1]) {
+        pushUnique(out, seen, normalizeObservedPath(match[1], cwd));
+        continue;
+      }
     }
 
-    pushUnique(out, seen, normalizeObservedPath(match[1], cwd));
+    if (acceptBareEntries) {
+      pushUnique(out, seen, normalizeObservedPath(toBareListingEntry(line) ?? "", cwd));
+    }
   }
 }
 
@@ -137,8 +170,10 @@ export function extractObservedPathsFromToolCall(toolName: string, input: unknow
   const paths: string[] = [];
   const seen = new Set<string>();
   const record = input as JsonRecord;
+  const isListingTool = LISTING_TOOL_NAMES.has(toolName);
 
-  if (typeof record.path === "string") {
+  // For `find` and `ls` the `path` argument is a directory, not an observed file.
+  if (typeof record.path === "string" && !isListingTool) {
     pushUnique(paths, seen, normalizeObservedPath(record.path, cwd));
   }
 
@@ -166,12 +201,14 @@ export function extractObservedPathsFromToolResult(
   const paths: string[] = [];
   const seen = new Set<string>();
 
+  const acceptBareEntries = LISTING_TOOL_NAMES.has(toolName);
+
   collectPathsFromUnknown(details, cwd, paths, seen);
 
   if (Array.isArray(content)) {
     for (const block of content) {
       if (block && typeof block === "object" && "type" in block && block.type === "text" && "text" in block) {
-        collectPathsFromText(String(block.text), cwd, paths, seen);
+        collectPathsFromText(String(block.text), cwd, paths, seen, acceptBareEntries);
       }
     }
   }

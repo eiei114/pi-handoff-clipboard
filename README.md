@@ -110,6 +110,8 @@ Pi immediately puts a prompt like this onto your clipboard:
 ## How file and skill tracking works
 
 - `Files involved` comes from observed session tool usage and recovered tool-result metadata
+- Tracked tools are Pi's `read`, `write`, `edit`, `grep`, `find`, and `ls`, plus the `find_files` and `fff_multi_grep` search tools; `bash` and `powershell` output is not attributed to files
+- `find` and `ls` results are read as bare one-per-line entries: directory entries (`src/`), lines with spaces, and prose are skipped
 - `Suggested skills` only includes skills explicitly invoked in the session
 - If no observed files were captured, the prompt says so instead of inventing paths
 - If no skills were used, the `Suggested skills` section is omitted

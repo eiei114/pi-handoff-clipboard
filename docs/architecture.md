@@ -29,8 +29,23 @@ The tracked tool names are defined by `TRACKED_TOOL_NAMES` in `lib/observed-file
 - `write`
 - `edit`
 - `grep`
+- `find`
+- `ls`
 - `find_files`
 - `fff_multi_grep`
+
+These are Pi's built-in file tools (`read`, `write`, `edit`, `grep`, `find`, `ls`) plus the
+`find_files` / `fff_multi_grep` search tools. `bash` and `powershell` stay untracked because their
+output cannot be attributed to files reliably.
+
+Text recovery has two shapes:
+
+- `grep` output is read as `path:line:` matches only, so prose is never treated as a path.
+- `find` and `ls` output is read as bare one-per-line entries. Entries ending in `/` (directories),
+  lines containing spaces, and prose such as `No files found matching pattern` are ignored.
+
+The `path` argument of `find` and `ls` is a search root or directory, so it is not recorded as an
+observed file; the paths that come back in their results are.
 
 Paths are normalized relative to `ctx.cwd`, deduplicated, and treated as authoritative input to prompt generation; the model must not invent additional files.
 
