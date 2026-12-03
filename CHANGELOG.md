@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
-## [Unreleased]
+## [0.1.15] - 2026-12-03
 
 ### Changed
 
@@ -16,6 +16,9 @@ This project follows semantic versioning.
 
 - Show an error in the command UI when `/handoff:copy` cannot prepare the session context.
 - Preserve inline `## Suggested skills` text when removing empty sections from generated handoff prompts.
+- Stop listing `grep`'s search root as an observed file: a search tool's `path` argument is a
+  root, so `## Files involved` now carries the files the search matched instead of the directory
+  that was searched.
 
 ## [0.1.14] - 2026-11-07
 

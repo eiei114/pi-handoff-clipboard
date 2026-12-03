@@ -19,6 +19,11 @@ export const TRACKED_TOOL_NAMES = new Set([
 // search root or directory, and their text output is a bare entry per line.
 const LISTING_TOOL_NAMES = new Set(["find", "ls"]);
 
+// `grep`'s `path` argument is also a search root ("Directory or file to
+// search"), so it is not recorded from the tool call either; the matched
+// paths are recovered from its result text and details instead.
+const SEARCH_ROOT_TOOL_NAMES = new Set(["grep", ...LISTING_TOOL_NAMES]);
+
 type JsonRecord = Record<string, unknown>;
 
 function toPosix(value: string): string {
@@ -170,10 +175,10 @@ export function extractObservedPathsFromToolCall(toolName: string, input: unknow
   const paths: string[] = [];
   const seen = new Set<string>();
   const record = input as JsonRecord;
-  const isListingTool = LISTING_TOOL_NAMES.has(toolName);
+  const isSearchRootTool = SEARCH_ROOT_TOOL_NAMES.has(toolName);
 
-  // For `find` and `ls` the `path` argument is a directory, not an observed file.
-  if (typeof record.path === "string" && !isListingTool) {
+  // For `grep`, `find` and `ls` the `path` argument is a search root, not an observed file.
+  if (typeof record.path === "string" && !isSearchRootTool) {
     pushUnique(paths, seen, normalizeObservedPath(record.path, cwd));
   }
 

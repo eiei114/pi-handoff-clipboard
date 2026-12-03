@@ -44,8 +44,8 @@ Text recovery has two shapes:
 - `find` and `ls` output is read as bare one-per-line entries. Entries ending in `/` (directories),
   lines containing spaces, and prose such as `No files found matching pattern` are ignored.
 
-The `path` argument of `find` and `ls` is a search root or directory, so it is not recorded as an
-observed file; the paths that come back in their results are.
+The `path` argument of `grep`, `find` and `ls` is a search root (a directory, or for `grep` possibly a
+file), so it is not recorded as an observed file; the paths that come back in their results are.
 
 Paths are normalized relative to `ctx.cwd`, deduplicated, and treated as authoritative input to prompt generation; the model must not invent additional files.
 
