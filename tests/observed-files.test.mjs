@@ -124,6 +124,18 @@ test("extractObservedPathsFromToolCall ignores a directory path argument for lis
   assert.deepEqual(extractObservedPathsFromToolCall("ls", { path: "docs" }, "C:/repo"), []);
 });
 
+test("extractObservedPathsFromToolCall ignores grep's directory search root", () => {
+  assert.deepEqual(extractObservedPathsFromToolCall("grep", { pattern: "TODO", path: "src/lib" }, "C:/repo"), []);
+});
+
+test("extractObservedPathsFromToolCall ignores grep's file path argument; results still recover it", () => {
+  assert.deepEqual(extractObservedPathsFromToolCall("grep", { pattern: "TODO", path: "src/lib/file.ts" }, "C:/repo"), []);
+  assert.deepEqual(
+    extractObservedPathsFromToolResult("grep", {}, [{ type: "text", text: "src/lib/file.ts:3: TODO match" }], "C:/repo"),
+    ["src/lib/file.ts"],
+  );
+});
+
 test("extractObservedPathsFromToolCall still captures the interactive tools' path argument", () => {
   assert.deepEqual(extractObservedPathsFromToolCall("read", { path: "src/index.ts" }, "C:/repo"), [
     "src/index.ts",
