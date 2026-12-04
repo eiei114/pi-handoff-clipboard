@@ -50,8 +50,10 @@ test("pushUnique collapses raw values that normalize to the same string, first o
   const normalize = (value) => value.trim().toLowerCase();
 
   pushUnique(target, seen, " A/B ", normalize);
-  pushUnique(target, seen, "a/b", normalize);
   pushUnique(target, seen, "c/d", normalize);
+  // The duplicate arrives last, so "first one wins" also means it keeps index 0
+  // and neither replaces the earlier entry nor appends another one.
+  pushUnique(target, seen, "a/b", normalize);
 
   assert.deepEqual(target, ["a/b", "c/d"]);
   assert.deepEqual([...seen], ["a/b", "c/d"]);
