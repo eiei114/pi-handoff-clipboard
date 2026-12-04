@@ -133,7 +133,9 @@ function collectPathsFromText(
   seen: Set<string>,
   acceptBareEntries = false,
 ): void {
-  const lineMatchRegex = /^([^:\n]+\.[a-zA-Z0-9]+):(\d+)(?::|\b)/u;
+  // A Windows drive absolute path ("C:/…" or "C:\…") carries a colon of its own, so the
+  // drive prefix is matched separately from the colon-free remainder of the path.
+  const lineMatchRegex = /^([a-zA-Z]:[\\/])?([^:\n]+\.[a-zA-Z0-9]+):(\d+)(?::|\b)/u;
   let start = 0;
 
   while (start < text.length) {
@@ -155,8 +157,8 @@ function collectPathsFromText(
     if (line.includes(":") && line.includes(".")) {
       line = line.trim();
       const match = line.match(lineMatchRegex);
-      if (match?.[1]) {
-        pushUnique(out, seen, normalizeObservedPath(match[1], cwd));
+      if (match?.[2]) {
+        pushUnique(out, seen, normalizeObservedPath(`${match[1] ?? ""}${match[2]}`, cwd));
         continue;
       }
     }

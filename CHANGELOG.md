@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.16] - 2026-12-04
+
+### Fixed
+
+- Record an absolute Windows drive path recovered from `grep` output: a `C:/…` or `C:\…`
+  match now lands in `## Files involved` instead of being dropped, so searches rooted
+  outside the session directory are no longer lost on Windows hosts.
+
 ## [0.1.15] - 2026-12-03
 
 ### Changed
