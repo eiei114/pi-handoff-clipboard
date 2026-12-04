@@ -190,6 +190,54 @@ test("extractObservedPathsFromToolResult scans CRLF grep output without splittin
   assert.deepEqual(result, ["src/a.ts", "src/b.ts"]);
 });
 
+test("extractObservedPathsFromToolResult records a Windows drive absolute grep path like the tool-call side", () => {
+  const drivePath = "C:/repo/src/a.ts";
+  const result = extractObservedPathsFromToolResult(
+    "grep",
+    {},
+    [{ type: "text", text: `${drivePath}:12:const x = 1;` }],
+    "C:/repo",
+  );
+
+  // On a Windows host the drive path is inside cwd and is recorded relative to it;
+  // on other hosts it stays as written. Either way it matches the tool-call side.
+  assert.deepEqual(result, extractObservedPathsFromToolCall("read", { path: drivePath }, "C:/repo"));
+  assert.match(result[0], /(?:^|\/)src\/a\.ts$/u);
+});
+
+test("extractObservedPathsFromToolResult records Windows drive paths outside cwd with both separators", () => {
+  const result = extractObservedPathsFromToolResult(
+    "grep",
+    {},
+    [{ type: "text", text: "D:/other/b.ts:7: match\r\nD:\\other\\c.ts:8: match" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["D:/other/b.ts", "D:/other/c.ts"]);
+});
+
+test("extractObservedPathsFromToolResult keeps absolute and relative grep paths apart", () => {
+  const cwd = nodePath.resolve(nodePath.parse(process.cwd()).root, "repo");
+  const outside = nodePath.resolve(nodePath.parse(cwd).root, "other-root", "outside.ts");
+  const text = [`${outside.split(nodePath.sep).join("/")}:3: match`, "src/inside.ts:4: match"].join("\n");
+
+  assert.deepEqual(extractObservedPathsFromToolResult("grep", {}, [{ type: "text", text }], cwd), [
+    outside.split(nodePath.sep).join("/"),
+    "src/inside.ts",
+  ]);
+});
+
+test("extractObservedPathsFromToolResult ignores prose colons and URL authorities in grep output", () => {
+  const text = [
+    "Note: 12 items",
+    "Note: 12 items in src.",
+    "https://example.test:443/path/file.ts",
+    "See http://example.test:8080/path/file.ts:12: match",
+  ].join("\n");
+
+  assert.deepEqual(extractObservedPathsFromToolResult("grep", {}, [{ type: "text", text }], "C:/repo"), []);
+});
+
 test("extractObservedPathsFromToolResult handles large grep output efficiently", () => {
   const text = Array.from({ length: 10_000 }, (_, index) => `src/file-${index % 25}.ts:${index + 1}: match`).join(
     "\n",
