@@ -70,7 +70,28 @@ function normalizeObservedPath(rawPath: string, cwd: string): string | undefined
   return normalized.replace(/^\.\//u, "");
 }
 
-function collectPathsFromUnknown(value: unknown, cwd: string, out: string[], seen: Set<string>, depth = 0): void {
+// A search tool's result details echo the root it searched ("src/deep",
+// "src/deep/") next to the matches. A directory-shaped scalar there is that
+// root, not an observed file: it ends in a separator, or its last segment has
+// no file extension.
+function looksLikeDirectoryPath(value: string): boolean {
+  const trimmed = value.trim().replace(/^@/u, "");
+  if (/[\\/]$/u.test(trimmed)) {
+    return true;
+  }
+
+  const lastSegment = toPosix(trimmed).split("/").pop() ?? "";
+  return !lastSegment.includes(".");
+}
+
+function collectPathsFromUnknown(
+  value: unknown,
+  cwd: string,
+  out: string[],
+  seen: Set<string>,
+  depth = 0,
+  skipDirectoryRoots = false,
+): void {
   if (depth > 4 || value === null || value === undefined) {
     return;
   }
@@ -82,7 +103,7 @@ function collectPathsFromUnknown(value: unknown, cwd: string, out: string[], see
 
   if (Array.isArray(value)) {
     for (const item of value) {
-      collectPathsFromUnknown(item, cwd, out, seen, depth + 1);
+      collectPathsFromUnknown(item, cwd, out, seen, depth + 1, skipDirectoryRoots);
     }
     return;
   }
@@ -93,12 +114,23 @@ function collectPathsFromUnknown(value: unknown, cwd: string, out: string[], see
 
   for (const [key, nested] of Object.entries(value as JsonRecord)) {
     if (["path", "file", "filePath", "fullOutputPath", "cwd"].includes(key) && typeof nested === "string") {
-      pushUnique(out, seen, normalizeObservedPath(nested, cwd));
+      // For the search-root tools, a directory-shaped `path`/`cwd`/`fullOutputPath`
+      // at the top level of `details` is the echoed search root, mirroring the
+      // tool-call exclusion. Nested entries (e.g. `matches`) name matched files
+      // and stay recoverable.
+      const isSearchRootEcho =
+        skipDirectoryRoots &&
+        depth === 0 &&
+        ["path", "cwd", "fullOutputPath"].includes(key) &&
+        looksLikeDirectoryPath(nested);
+      if (!isSearchRootEcho) {
+        pushUnique(out, seen, normalizeObservedPath(nested, cwd));
+      }
       continue;
     }
 
     if (["paths", "files", "matches", "items", "readFiles", "modifiedFiles"].includes(key)) {
-      collectPathsFromUnknown(nested, cwd, out, seen, depth + 1);
+      collectPathsFromUnknown(nested, cwd, out, seen, depth + 1, skipDirectoryRoots);
       continue;
     }
 
@@ -106,7 +138,7 @@ function collectPathsFromUnknown(value: unknown, cwd: string, out: string[], see
       continue;
     }
 
-    collectPathsFromUnknown(nested, cwd, out, seen, depth + 1);
+    collectPathsFromUnknown(nested, cwd, out, seen, depth + 1, skipDirectoryRoots);
   }
 }
 
@@ -210,7 +242,7 @@ export function extractObservedPathsFromToolResult(
 
   const acceptBareEntries = LISTING_TOOL_NAMES.has(toolName);
 
-  collectPathsFromUnknown(details, cwd, paths, seen);
+  collectPathsFromUnknown(details, cwd, paths, seen, 0, SEARCH_ROOT_TOOL_NAMES.has(toolName));
 
   if (Array.isArray(content)) {
     for (const block of content) {

@@ -45,7 +45,11 @@ Text recovery has two shapes:
   lines containing spaces, and prose such as `No files found matching pattern` are ignored.
 
 The `path` argument of `grep`, `find` and `ls` is a search root (a directory, or for `grep` possibly a
-file), so it is not recorded as an observed file; the paths that come back in their results are.
+file), so it is not recorded as an observed file; the file paths that come back in their results are.
+A directory root echoed at the top level of a search tool's result `details` (`path`, `cwd`,
+`fullOutputPath`) is skipped the same way: a value ending in a separator, or whose last segment has
+no file extension, is treated as a directory, while file paths and nested match entries stay
+recoverable.
 
 Paths are normalized relative to `ctx.cwd`, deduplicated, and treated as authoritative input to prompt generation; the model must not invent additional files.
 

@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.18] - 2026-12-05
+
+### Fixed
+
+- Stop recording a search tool's directory root echoed in its result `details`: a
+  directory-shaped `path`/`cwd`/`fullOutputPath` at the top level of `grep`, `find` or `ls`
+  results is now skipped like the tool-call search root, so `## Files involved` lists the
+  files a search matched instead of the directory that was searched. File paths and nested
+  match entries in `details` stay recoverable.
+
 ## [0.1.17] - 2026-12-05
 
 ### Fixed

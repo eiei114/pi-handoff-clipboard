@@ -136,6 +136,37 @@ test("extractObservedPathsFromToolCall ignores grep's file path argument; result
   );
 });
 
+test("extractObservedPathsFromToolResult ignores a directory search root echoed in details", () => {
+  for (const toolName of ["grep", "find", "ls"]) {
+    assert.deepEqual(extractObservedPathsFromToolResult(toolName, { path: "src/deep" }, [], "/repo"), []);
+    assert.deepEqual(extractObservedPathsFromToolResult(toolName, { path: "src/deep/" }, [], "/repo"), []);
+    assert.deepEqual(extractObservedPathsFromToolResult(toolName, { cwd: "/repo" }, [], "/repo"), []);
+  }
+});
+
+test("extractObservedPathsFromToolResult keeps a file path echoed in search-tool details", () => {
+  for (const toolName of ["grep", "find", "ls"]) {
+    assert.deepEqual(extractObservedPathsFromToolResult(toolName, { path: "src/deep/a.ts" }, [], "/repo"), [
+      "src/deep/a.ts",
+    ]);
+  }
+});
+
+test("extractObservedPathsFromToolResult keeps nested match files while dropping the details search root", () => {
+  assert.deepEqual(
+    extractObservedPathsFromToolResult("grep", { path: "src/deep", matches: [{ path: "bin/cli" }] }, [], "/repo"),
+    ["bin/cli"],
+  );
+});
+
+test("extractObservedPathsFromToolResult leaves read, write and edit details untouched", () => {
+  for (const toolName of ["read", "write", "edit"]) {
+    assert.deepEqual(extractObservedPathsFromToolResult(toolName, { path: "src/a.ts" }, [], "/repo"), ["src/a.ts"]);
+  }
+
+  assert.deepEqual(extractObservedPathsFromToolResult("read", { path: "src/deep" }, [], "/repo"), ["src/deep"]);
+});
+
 test("extractObservedPathsFromToolCall still captures the interactive tools' path argument", () => {
   assert.deepEqual(extractObservedPathsFromToolCall("read", { path: "src/index.ts" }, "C:/repo"), [
     "src/index.ts",
