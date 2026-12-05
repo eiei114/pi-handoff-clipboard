@@ -54,7 +54,7 @@ export function buildGenerationMessage(input: {
 }
 
 export function normalizeGeneratedPrompt(prompt: string): string {
-  const lines = prompt.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").split("\n");
+  const lines = prompt.replace(/\r\n/g, "\n").split("\n");
   const kept: string[] = [];
   let fence: string | undefined;
   let pendingHeading: number | undefined;
@@ -69,6 +69,9 @@ export function normalizeGeneratedPrompt(prompt: string): string {
       kept.push(line);
       continue;
     }
+
+    // Collapse blank runs in prose only; fenced bytes stay verbatim.
+    if (line === "" && kept[kept.length - 1] === "") continue;
 
     // Drop a candidate and its trailing blank lines only if the next content is a heading.
     if (!/^[ \t]*$/.test(line)) {

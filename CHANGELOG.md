@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.17] - 2026-12-05
+
+### Fixed
+
+- Stop collapsing blank lines inside code fences when normalizing generated handoff
+  prompts: blank runs in prose still collapse to one blank line, but the bytes between
+  a fence's opening and closing lines (backtick and `~~~` fences, including nested
+  fences) now survive verbatim, so pasted diffs and code snippets reach the clipboard
+  unchanged.
+
 ## [0.1.16] - 2026-12-04
 
 ### Fixed

@@ -71,6 +71,63 @@ test("normalizeGeneratedPrompt preserves a trailing example in an unclosed fence
   assert.equal(normalizeGeneratedPrompt(prompt), prompt);
 });
 
+test("normalizeGeneratedPrompt preserves blank runs inside a code fence", () => {
+  const prompt = [
+    "## Context",
+    "",
+    "```text",
+    "line A",
+    "",
+    "",
+    "line B",
+    "",
+    "",
+    "",
+    "line C",
+    "",
+    "",
+    "",
+    "",
+    "line D",
+    "```",
+    "",
+    "## Task",
+    "Continue.",
+  ].join("\n");
+  assert.equal(normalizeGeneratedPrompt(prompt), prompt);
+});
+
+test("normalizeGeneratedPrompt preserves blank runs inside a tilde fence", () => {
+  const prompt = ["## Task", "", "~~~text", "line A", "", "", "", "line B", "~~~", "", "Continue."].join("\n");
+  assert.equal(normalizeGeneratedPrompt(prompt), prompt);
+});
+
+test("normalizeGeneratedPrompt preserves blank runs in a shorter fence nested in a longer one", () => {
+  const prompt = [
+    "## Task",
+    "",
+    "````md",
+    "```sh",
+    "echo A",
+    "",
+    "",
+    "",
+    "echo B",
+    "```",
+    "",
+    "",
+    "````",
+    "",
+    "Continue.",
+  ].join("\n");
+  assert.equal(normalizeGeneratedPrompt(prompt), prompt);
+});
+
+test("normalizeGeneratedPrompt still collapses prose blank runs around a fence", () => {
+  const prompt = "## Context\nA\n\n\n\n```text\nx\n\n\ny\n```\n\n\n\n## Task\nB";
+  assert.equal(normalizeGeneratedPrompt(prompt), "## Context\nA\n\n```text\nx\n\n\ny\n```\n\n## Task\nB");
+});
+
 test("buildGenerationMessage survives serialization and restoration with no suggested skills", () => {
   const payload = buildGenerationMessage({
     conversationText: "history",
