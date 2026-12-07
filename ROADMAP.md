@@ -12,10 +12,10 @@ are targets, and any user-facing change still follows the
 | Item | Value |
 |---|---|
 | npm package | [`pi-handoff-clipboard`](https://www.npmjs.com/package/pi-handoff-clipboard) (`package.json`) |
-| Package version | **0.1.14** (`package.json`; latest `CHANGELOG.md` entry dated 2026-11-07) |
-| Development Pi SDK pins | **1.5.2** in `package.json` and `package-lock.json`; the 0.1.14 changelog entry says 1.5.0, so its pin note is stale |
-| Publication status | **On hold** per `README.md`. The README still identifies 0.1.13 as prepared, while package metadata and the latest changelog entry are 0.1.14; this roadmap does not claim 0.1.14 was published. `docs/release.md` describes authorized, explicit workflow dispatches. |
-| Roadmap reviewed | 2026-11-18 |
+| Package version | **0.1.18** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-05) |
+| Development Pi SDK pins | **1.6.0** in `package.json` and `package-lock.json` |
+| Publication status | **On hold** per `README.md`. The README still identifies 0.1.13 as prepared, while package metadata and the latest changelog entry are 0.1.18; this roadmap does not claim 0.1.18 was published. `docs/release.md` describes authorized, explicit workflow dispatches. |
+| Roadmap reviewed | 2026-12-07 |
 | Single command | `/handoff:copy` (clipboard-first; `README.md`) |
 | Release mechanism | `docs/release.md` documents explicit GitHub Actions `workflow_dispatch` and direct OTP `npm publish`; `README.md` says publication is on hold and neither path is currently available |
 | CI gates | `npm run ci` (typecheck, test, pack check) and `npm run smoke:pi`; `npm run ci:smoke` runs both (`package.json` scripts) |
@@ -24,8 +24,20 @@ are targets, and any user-facing change still follows the
 
 - These entries follow `CHANGELOG.md`; they are not confirmation that a version
   was published.
+- **0.1.18** (2026-12-05) — stopped recording a search tool's directory root
+  echoed in its result `details`, so `## Files involved` lists the files a
+  search matched instead of the searched directory.
+- **0.1.17** (2026-12-05) — stopped collapsing blank lines inside code fences
+  when normalizing handoff prompts, so pasted diffs and code snippets reach the
+  clipboard unchanged.
+- **0.1.16** (2026-12-04) — recorded absolute Windows drive paths recovered from
+  `grep` output in `## Files involved` instead of dropping them.
+- **0.1.15** (2026-12-03) — pinned development and smoke-test dependencies to
+  Pi SDK 1.6.0; showed an error when `/handoff:copy` cannot prepare the session
+  context, preserved inline `## Suggested skills` text, and stopped listing
+  `grep`'s search root as an observed file.
 - **0.1.14** (2026-11-07) — the changelog records development and smoke-test
-  dependencies pinned to Pi SDK 1.5.0. Current package metadata pins 1.5.2.
+  dependencies pinned to Pi SDK 1.5.0. Current package metadata pins 1.6.0.
 - **0.1.13** (2026-10-19) — reduced temporary array allocations and required
   explicit workflow dispatch to release and publish.
 - **0.1.13** (2026-10-16) — prepared Pi SDK 1.2.0 compatibility; automated
