@@ -12,18 +12,21 @@ are targets, and any user-facing change still follows the
 | Item | Value |
 |---|---|
 | npm package | [`pi-handoff-clipboard`](https://www.npmjs.com/package/pi-handoff-clipboard) (`package.json`) |
-| Package version | **0.1.18** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-05) |
+| Package version | **0.1.19** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-08) |
 | Development Pi SDK pins | **1.6.0** in `package.json` and `package-lock.json` |
-| Publication status | **On hold** per `README.md`. The README still identifies 0.1.13 as prepared, while package metadata and the latest changelog entry are 0.1.18; this roadmap does not claim 0.1.18 was published. `docs/release.md` describes authorized, explicit workflow dispatches. |
-| Roadmap reviewed | 2026-12-07 |
+| Publication status | **0.1.18 is published on npm** (npm `latest`). `package.json` prepares 0.1.19, which is not yet published; publication stays a human-owned dispatch step per `docs/release.md`. `README.md` now states the same status. |
+| Roadmap reviewed | 2026-12-08 |
 | Single command | `/handoff:copy` (clipboard-first; `README.md`) |
-| Release mechanism | `docs/release.md` documents explicit GitHub Actions `workflow_dispatch` and direct OTP `npm publish`; `README.md` says publication is on hold and neither path is currently available |
+| Release mechanism | `docs/release.md` documents explicit GitHub Actions `workflow_dispatch` and direct OTP `npm publish`; `README.md` describes publication as a human-owned dispatch step, and merging a version bump does not publish |
 | CI gates | `npm run ci` (typecheck, test, pack check) and `npm run smoke:pi`; `npm run ci:smoke` runs both (`package.json` scripts) |
 
 ### Recent releases
 
 - These entries follow `CHANGELOG.md`; they are not confirmation that a version
   was published.
+- **0.1.19** (2026-12-08) — refreshed the README badges, pinned install example
+  and release-status paragraph to the published 0.1.18 state. Documentation
+  only.
 - **0.1.18** (2026-12-05) — stopped recording a search tool's directory root
   echoed in its result `details`, so `## Files involved` lists the files a
   search matched instead of the searched directory.
