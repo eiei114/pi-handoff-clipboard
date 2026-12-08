@@ -3,10 +3,12 @@
 [![Join dotfield.xyz on Discord](https://img.shields.io/badge/Join%20dotfield.xyz%20on%20Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/4945dXZVW5)
 
 [![CI](https://github.com/eiei114/pi-handoff-clipboard/actions/workflows/ci.yml/badge.svg)](https://github.com/eiei114/pi-handoff-clipboard/actions/workflows/ci.yml)
+[![Publish](https://github.com/eiei114/pi-handoff-clipboard/actions/workflows/publish.yml/badge.svg)](https://github.com/eiei114/pi-handoff-clipboard/actions/workflows/publish.yml)
 [![npm version](https://img.shields.io/npm/v/pi-handoff-clipboard.svg)](https://www.npmjs.com/package/pi-handoff-clipboard)
 [![npm downloads](https://img.shields.io/npm/dm/pi-handoff-clipboard.svg)](https://www.npmjs.com/package/pi-handoff-clipboard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Pi package](https://img.shields.io/badge/pi-package-purple.svg)](https://pi.dev/packages)
+[![Trusted Publishing](https://img.shields.io/badge/npm-Trusted%20Publishing-blue.svg)](docs/release.md)
 <a href="https://buymeacoffee.com/ekawano114m"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="217" height="60"></a>
 
 > Clipboard-first Pi extension that generates a next-session handoff prompt from the current conversation.
@@ -47,16 +49,10 @@ Install the published npm package with Pi:
 pi install npm:pi-handoff-clipboard
 ```
 
-For a scoped npm package, keep the `npm:` prefix:
-
-```bash
-pi install npm:@your-scope/your-pi-package
-```
-
 Pin a currently published version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-handoff-clipboard@0.1.13
+pi install npm:pi-handoff-clipboard@0.1.18
 ```
 
 Install into the current project instead of your user Pi settings:
@@ -143,7 +139,7 @@ Main checks:
 
 ## Release
 
-**Publication is currently on hold.** Version `0.1.13` is prepared for compatibility work but has not been published. No automated or direct manual release/publish path is available; see [`docs/release.md`](docs/release.md).
+Version `0.1.18` is the published npm version. Version `0.1.19` is prepared in `package.json` and not yet published. Publication is a human-owned step: an authorized maintainer explicitly dispatches the release and publish workflows as described in [`docs/release.md`](docs/release.md); merging a version bump does not publish anything.
 
 ## Roadmap
 

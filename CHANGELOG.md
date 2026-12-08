@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.19] - 2026-12-08
+
+### Changed
+
+- Refresh the README after the shipped releases: add the Publish and Trusted
+  Publishing badges, pin the install example to the published npm version
+  `0.1.18`, remove the scoped-package placeholder example, and replace the
+  outdated "publication on hold" note with the actual release status and the
+  human-owned dispatch step in `docs/release.md`.
+
 ## [0.1.18] - 2026-12-05
 
 ### Fixed
