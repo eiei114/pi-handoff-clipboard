@@ -12,10 +12,10 @@ are targets, and any user-facing change still follows the
 | Item | Value |
 |---|---|
 | npm package | [`pi-handoff-clipboard`](https://www.npmjs.com/package/pi-handoff-clipboard) (`package.json`) |
-| Package version | **0.1.19** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-08) |
+| Package version | **0.1.20** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-09) |
 | Development Pi SDK pins | **1.6.0** in `package.json` and `package-lock.json` |
-| Publication status | **0.1.18 is published on npm** (npm `latest`). `package.json` prepares 0.1.19, which is not yet published; publication stays a human-owned dispatch step per `docs/release.md`. `README.md` now states the same status. |
-| Roadmap reviewed | 2026-12-08 |
+| Publication status | **0.1.18 is published on npm** (npm `latest`). `package.json` prepares 0.1.20, which is not yet published; publication stays a human-owned dispatch step per `docs/release.md`. `README.md` states that release path without naming a prepared version. |
+| Roadmap reviewed | 2026-12-09 |
 | Single command | `/handoff:copy` (clipboard-first; `README.md`) |
 | Release mechanism | `docs/release.md` documents explicit GitHub Actions `workflow_dispatch` and direct OTP `npm publish`; `README.md` describes publication as a human-owned dispatch step, and merging a version bump does not publish |
 | CI gates | `npm run ci` (typecheck, test, pack check) and `npm run smoke:pi`; `npm run ci:smoke` runs both (`package.json` scripts) |
@@ -24,6 +24,9 @@ are targets, and any user-facing change still follows the
 
 - These entries follow `CHANGELOG.md`; they are not confirmation that a version
   was published.
+- **0.1.20** (2026-12-09) — stated the human-owned dispatch release path once in
+  the README `Release` section instead of naming a prepared, unpublished version.
+  Documentation only.
 - **0.1.19** (2026-12-08) — refreshed the README badges, pinned install example
   and release-status paragraph to the published 0.1.18 state. Documentation
   only.
