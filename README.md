@@ -139,7 +139,7 @@ Main checks:
 
 ## Release
 
-Version `0.1.18` is the published npm version. Version `0.1.19` is prepared in `package.json` and not yet published. Publication is a human-owned step: an authorized maintainer explicitly dispatches the release and publish workflows as described in [`docs/release.md`](docs/release.md); merging a version bump does not publish anything.
+Publication is a human-owned step: an authorized maintainer explicitly dispatches the release and publish workflows as described in [`docs/release.md`](docs/release.md). Merging a version bump does not publish anything.
 
 ## Roadmap
 

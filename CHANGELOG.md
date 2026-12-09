@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.20] - 2026-12-09
+
+### Changed
+
+- State the release path once in the README `Release` section: publication stays
+  a human-owned dispatch of the release and publish workflows described in
+  `docs/release.md`, so the paragraph no longer names a prepared version that is
+  not on npm and cannot go stale on the next bump.
+
 ## [0.1.19] - 2026-12-08
 
 ### Changed
