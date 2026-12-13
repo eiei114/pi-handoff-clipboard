@@ -45,15 +45,30 @@ export async function runHandoffCopyCommand(
     const observedFiles = collectObservedFiles(branch, ctx.cwd);
     const suggestedSkills = collectUsedSkills(branch);
 
-    const prompt = await deps.generatePrompt(ctx, conversationText, observedFiles, suggestedSkills);
+    let prompt: string | null;
+    try {
+      prompt = await deps.generatePrompt(ctx, conversationText, observedFiles, suggestedSkills);
+    } catch (generateError) {
+      // Prompt generation failure — do NOT report as clipboard failure
+      const msg = generateError instanceof Error ? generateError.message : String(generateError);
+      ctx.ui.notify(`Prompt generation failed: ${msg}`, "error");
+      return;
+    }
+
     if (!prompt) {
       ctx.ui.notify("Cancelled", "info");
       return;
     }
 
-    await deps.copyToClipboard(prompt);
-    ctx.ui.notify("Handoff prompt copied to clipboard", "info");
+    try {
+      await deps.copyToClipboard(prompt);
+      ctx.ui.notify("Handoff prompt copied to clipboard", "info");
+    } catch (copyError) {
+      const message = copyError instanceof Error ? copyError.message : String(copyError);
+      ctx.ui.notify(`${CLIPBOARD_HANDOFF_FAILED_PREFIX} ${message}`, "error");
+    }
   } catch (error) {
+    // Unexpected error — fallback report
     const message = error instanceof Error ? error.message : String(error);
     ctx.ui.notify(`${CLIPBOARD_HANDOFF_FAILED_PREFIX} ${message}`, "error");
   }
