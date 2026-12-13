@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.21] - 2026-12-13
+
+### Fixed
+
+- Stop reporting a prompt-generation failure as a clipboard failure in
+  `/handoff:copy`: an error thrown while generating the handoff prompt (a missing
+  model, a provider with no usable API key, or a model/API failure) now notifies
+  `Handoff prompt generation failed: <message>`, so `Clipboard handoff failed:`
+  stays reserved for the clipboard copy step and handoff context preparation.
+  Success, `Cancelled`, empty-conversation and no-UI notices are unchanged, and
+  the command still never throws out of its handler.
+
 ## [0.1.20] - 2026-12-09
 
 ### Changed

@@ -148,6 +148,7 @@ See [`ROADMAP.md`](ROADMAP.md) for the shipped v1 scope and what is intentionall
 ## Limitations
 
 - Clipboard copy failure does not fall back to a file or editor preview in v1
+- Prompt-generation errors (no model selected, no provider API key, model failures) are reported as `Handoff prompt generation failed:`; `Clipboard handoff failed:` is reserved for the clipboard copy step and handoff context preparation
 - File tracking is best-effort and only uses observed session data
 - Skills are suggested only when explicitly invoked in the session
 
