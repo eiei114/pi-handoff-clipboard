@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { CLIPBOARD_HANDOFF_FAILED_PREFIX, runHandoffCopyCommand } = await import(
-  "../lib/handoff-copy-command.ts"
-);
+const {
+  CLIPBOARD_HANDOFF_FAILED_PREFIX,
+  PROMPT_GENERATION_FAILED_PREFIX,
+  runHandoffCopyCommand,
+} = await import("../lib/handoff-copy-command.ts");
 
 function createContext(overrides = {}) {
   const notifications = [];
@@ -208,5 +210,30 @@ test("runHandoffCopyCommand surfaces generation failures without copying", async
   assert.equal(copied, false);
   assert.equal(notifications.length, 1);
   assert.equal(notifications[0].level, "error");
-  assert.match(notifications[0].message, new RegExp(`${CLIPBOARD_HANDOFF_FAILED_PREFIX} model timeout`));
+  assert.equal(
+    notifications[0].message,
+    `${PROMPT_GENERATION_FAILED_PREFIX} model timeout`,
+  );
+  assert.ok(!notifications[0].message.includes("Clipboard"));
 });
+
+for (const generationMessage of ["No model selected", "No API key for test"]) {
+  test(`runHandoffCopyCommand reports "${generationMessage}" as a generation failure`, async () => {
+    const { context, notifications } = createContext();
+    let copied = false;
+
+    await runHandoffCopyCommand("", context, {
+      generatePrompt: async () => {
+        throw new Error(generationMessage);
+      },
+      copyToClipboard: async () => {
+        copied = true;
+      },
+    });
+
+    assert.equal(copied, false);
+    assert.deepEqual(notifications, [
+      { message: `${PROMPT_GENERATION_FAILED_PREFIX} ${generationMessage}`, level: "error" },
+    ]);
+  });
+}

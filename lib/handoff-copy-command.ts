@@ -17,6 +17,7 @@ export type HandoffCopyDependencies = {
 };
 
 export const CLIPBOARD_HANDOFF_FAILED_PREFIX = "Clipboard handoff failed:";
+export const PROMPT_GENERATION_FAILED_PREFIX = "Handoff prompt generation failed:";
 
 export async function runHandoffCopyCommand(
   _args: string,
@@ -45,7 +46,15 @@ export async function runHandoffCopyCommand(
     const observedFiles = collectObservedFiles(branch, ctx.cwd);
     const suggestedSkills = collectUsedSkills(branch);
 
-    const prompt = await deps.generatePrompt(ctx, conversationText, observedFiles, suggestedSkills);
+    let prompt: string | null;
+    try {
+      prompt = await deps.generatePrompt(ctx, conversationText, observedFiles, suggestedSkills);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      ctx.ui.notify(`${PROMPT_GENERATION_FAILED_PREFIX} ${message}`, "error");
+      return;
+    }
+
     if (!prompt) {
       ctx.ui.notify("Cancelled", "info");
       return;
