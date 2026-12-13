@@ -396,3 +396,24 @@ test("collectObservedFiles recovers paths from a compacted branch with only tool
     "docs/from-grep-content.md",
   ]);
 });
+
+test("extractObservedPathsFromToolResult recovers extensionless grep matches that carry a separator", () => {
+  for (const cwd of ["/repo", "C:/repo"]) {
+    const result = extractObservedPathsFromToolResult(
+      "grep",
+      {},
+      [{ type: "text", text: "src/Makefile:12: target: build\nscripts/pre-commit:3: exit 1" }],
+      cwd,
+    );
+
+    assert.deepEqual(result, ["src/Makefile", "scripts/pre-commit"]);
+  }
+});
+
+test("extractObservedPathsFromToolResult resolves an absolute extensionless grep match against cwd", () => {
+  const cwd = nodePath.resolve(nodePath.parse(process.cwd()).root, "repo");
+  const inside = nodePath.join(cwd, "Makefile");
+  const text = `${inside.split(nodePath.sep).join("/")}:12: target: build`;
+
+  assert.deepEqual(extractObservedPathsFromToolResult("grep", {}, [{ type: "text", text }], cwd), ["Makefile"]);
+});

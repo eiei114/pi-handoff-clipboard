@@ -158,6 +158,53 @@ function toBareListingEntry(line: string): string | undefined {
   return entry;
 }
 
+// The path of a `path:line:` match is a file when it ends in an extension
+// ("src/a.ts:12:"). An extensionless file is a file too when it carries a
+// separator and no space ("src/Makefile:12:", "scripts/pre-commit:3:"); a
+// dotless separator-free token ("error:12:") and a prose prefix that merely
+// contains a slash ("Found in src/deep: 12 matches") stay prose.
+//
+// This is checked here instead of in `looksLikePath` on purpose: the bare
+// `find`/`ls` listing path shares that predicate, and widening it to accept
+// extensionless matched file paths does not affect those paths.
+function looksLikeMatchedFilePath(value: string): boolean {
+  if (!value) {
+    return false;
+  }
+
+  // A matched file path from grep has the form `path:line:` where the path
+  // portion may or may not have an extension. If it has a separator and no
+  // space, it is a file path candidate (covers extensionless files like
+  // "Makefile" or "scripts/pre-commit" as well as dotted paths).
+  const trimmed = value.trim();
+  if (/\s/u.test(trimmed)) {
+    return false;
+  }
+
+  // Has a drive prefix (e.g. "C:/" or "C:\") -> candidate file
+  if (/^[a-zA-Z]:[\\/]/u.test(trimmed)) {
+    return true;
+  }
+
+  // Has a leading slash or backslash -> candidate file
+  if (/^[\\/]/u.test(trimmed)) {
+    return true;
+  }
+
+  // Has a separator (slash or backslash) in the middle -> file path candidate
+  // (e.g. "src/Makefile", "scripts/pre-commit")
+  if (/[\\/]/u.test(trimmed)) {
+    return true;
+  }
+
+  // Has a dot in the path portion -> file
+  if (/\./u.test(trimmed)) {
+    return true;
+  }
+
+  return false;
+}
+
 function collectPathsFromText(
   text: string,
   cwd: string,
@@ -167,7 +214,9 @@ function collectPathsFromText(
 ): void {
   // A Windows drive absolute path ("C:/…" or "C:\…") carries a colon of its own, so the
   // drive prefix is matched separately from the colon-free remainder of the path.
-  const lineMatchRegex = /^([a-zA-Z]:[\\/])?([^:\n]+\.[a-zA-Z0-9]+):(\d+)(?::|\b)/u;
+  // The path portion no longer requires a dot: extensionless files like Makefile
+  // are also valid matched file paths.
+  const lineMatchRegex = /^([a-zA-Z]:[\\/])?([^:\n]+):(\d+)(?::|\b)/u;
   let start = 0;
 
   while (start < text.length) {
@@ -186,10 +235,10 @@ function collectPathsFromText(
       continue;
     }
 
-    if (line.includes(":") && line.includes(".")) {
+    if (line.includes(":")) {
       line = line.trim();
       const match = line.match(lineMatchRegex);
-      if (match?.[2]) {
+      if (match?.[2] && looksLikeMatchedFilePath(match[2])) {
         pushUnique(out, seen, normalizeObservedPath(`${match[1] ?? ""}${match[2]}`, cwd));
         continue;
       }
