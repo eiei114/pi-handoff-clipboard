@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.21] - 2026-12-13
+
+### Fixed
+
+- Recover `grep` matches in files without an extension into `## Files involved`: a `path:line:`
+  match whose path carries a separator (`src/Makefile:12:`, `scripts/pre-commit:3:`) is now
+  recorded, with the Windows drive prefix and the cwd-relative normalization unchanged. A dotless,
+  separator-free token (`error:12:`) stays prose, and the bare `find`/`ls` listing rules are
+  untouched.
+
 ## [0.1.20] - 2026-12-09
 
 ### Changed

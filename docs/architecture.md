@@ -40,9 +40,16 @@ output cannot be attributed to files reliably.
 
 Text recovery has two shapes:
 
-- `grep` output is read as `path:line:` matches only, so prose is never treated as a path.
+- `grep` output is read as `path:line:` matches only, so prose is never treated as a path. The match
+  path counts as a file when it ends in an extension (`src/a.ts:12:`) or, for a file without an
+  extension, when it carries a separator and no space (`src/Makefile:12:`, `scripts/pre-commit:3:`).
+  A dotless, separator-free token (`error:12:`) and a prose prefix that merely contains a slash
+  (`Found in src/deep: 12 matches`) are ignored.
 - `find` and `ls` output is read as bare one-per-line entries. Entries ending in `/` (directories),
-  lines containing spaces, and prose such as `No files found matching pattern` are ignored.
+  lines containing spaces, and prose such as `No files found matching pattern` are ignored. A bare
+  extensionless entry without a separator (`Makefile`) stays unrecovered on purpose: that shape
+  shares `looksLikePath` with every other recorded value, and relaxing the predicate would also
+  admit prose tokens.
 
 The `path` argument of `grep`, `find` and `ls` is a search root (a directory, or for `grep` possibly a
 file), so it is not recorded as an observed file; the file paths that come back in their results are.

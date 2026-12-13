@@ -158,6 +158,24 @@ function toBareListingEntry(line: string): string | undefined {
   return entry;
 }
 
+// The path of a `path:line:` match is a file when it ends in an extension
+// ("src/a.ts:12:"). An extensionless file is a file too when it carries a
+// separator and no space ("src/Makefile:12:", "scripts/pre-commit:3:"); a
+// dotless separator-free token ("error:12:") and a prose prefix that merely
+// contains a slash ("Found in src/deep: 12 matches") stay prose.
+//
+// This is checked here instead of in `looksLikePath` on purpose: the bare
+// `find`/`ls` listing path shares that predicate, and widening it to accept
+// extensionless entries would also admit bare prose tokens there. Do not
+// "fix" the listing side by relaxing `looksLikePath`.
+function looksLikeMatchedFilePath(value: string): boolean {
+  if (/\.[a-zA-Z0-9]+$/u.test(value)) {
+    return true;
+  }
+
+  return /[\\/]/u.test(value) && !/\s/u.test(value);
+}
+
 function collectPathsFromText(
   text: string,
   cwd: string,
@@ -166,8 +184,10 @@ function collectPathsFromText(
   acceptBareEntries = false,
 ): void {
   // A Windows drive absolute path ("C:/…" or "C:\…") carries a colon of its own, so the
-  // drive prefix is matched separately from the colon-free remainder of the path.
-  const lineMatchRegex = /^([a-zA-Z]:[\\/])?([^:\n]+\.[a-zA-Z0-9]+):(\d+)(?::|\b)/u;
+  // drive prefix is matched separately from the colon-free remainder of the path. The
+  // remainder is checked for a path shape below instead of requiring an extension here,
+  // so an extensionless file ("src/Makefile:12:") is recoverable too.
+  const lineMatchRegex = /^([a-zA-Z]:[\\/])?([^:\n]+):(\d+)(?::|\b)/u;
   let start = 0;
 
   while (start < text.length) {
@@ -186,10 +206,10 @@ function collectPathsFromText(
       continue;
     }
 
-    if (line.includes(":") && line.includes(".")) {
+    if (line.includes(":")) {
       line = line.trim();
       const match = line.match(lineMatchRegex);
-      if (match?.[2]) {
+      if (match?.[2] && looksLikeMatchedFilePath(match[2])) {
         pushUnique(out, seen, normalizeObservedPath(`${match[1] ?? ""}${match[2]}`, cwd));
         continue;
       }

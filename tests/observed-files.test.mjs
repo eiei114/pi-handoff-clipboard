@@ -247,6 +247,60 @@ test("extractObservedPathsFromToolResult records Windows drive paths outside cwd
   assert.deepEqual(result, ["D:/other/b.ts", "D:/other/c.ts"]);
 });
 
+test("extractObservedPathsFromToolResult recovers extensionless grep matches that carry a separator", () => {
+  for (const cwd of ["/repo", "C:/repo"]) {
+    const result = extractObservedPathsFromToolResult(
+      "grep",
+      {},
+      [{ type: "text", text: "src/Makefile:12: target: build\nscripts/pre-commit:3: exit 1" }],
+      cwd,
+    );
+
+    assert.deepEqual(result, ["src/Makefile", "scripts/pre-commit"]);
+  }
+});
+
+test("extractObservedPathsFromToolResult recovers an extensionless grep match written with backslashes", () => {
+  const result = extractObservedPathsFromToolResult(
+    "grep",
+    {},
+    [{ type: "text", text: "src\\Makefile:12: target: build" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["src/Makefile"]);
+});
+
+test("extractObservedPathsFromToolResult resolves an absolute extensionless grep match against cwd", () => {
+  const cwd = nodePath.resolve(nodePath.parse(process.cwd()).root, "repo");
+  const inside = nodePath.join(cwd, "Makefile");
+  const text = `${inside.split(nodePath.sep).join("/")}:12: target: build`;
+
+  assert.deepEqual(extractObservedPathsFromToolResult("grep", {}, [{ type: "text", text }], cwd), ["Makefile"]);
+});
+
+test("extractObservedPathsFromToolResult still ignores dotless separator-free prose in grep output", () => {
+  const text = [
+    "error:12: something",
+    "Makefile:12: target: build",
+    "Found in src/deep: 12 matches",
+    "See docs/guide: 3 notes",
+  ].join("\n");
+
+  assert.deepEqual(extractObservedPathsFromToolResult("grep", {}, [{ type: "text", text }], "C:/repo"), []);
+});
+
+test("extractObservedPathsFromToolResult leaves the bare listing path unchanged for extensionless entries", () => {
+  const result = extractObservedPathsFromToolResult(
+    "find",
+    undefined,
+    [{ type: "text", text: "Makefile\nscripts/pre-commit\ndocs/\nNo files found matching pattern" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["scripts/pre-commit"]);
+});
+
 test("extractObservedPathsFromToolResult keeps absolute and relative grep paths apart", () => {
   const cwd = nodePath.resolve(nodePath.parse(process.cwd()).root, "repo");
   const outside = nodePath.resolve(nodePath.parse(cwd).root, "other-root", "outside.ts");
