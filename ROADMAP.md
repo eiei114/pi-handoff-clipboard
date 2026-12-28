@@ -12,9 +12,9 @@ are targets, and any user-facing change still follows the
 | Item | Value |
 |---|---|
 | npm package | [`pi-handoff-clipboard`](https://www.npmjs.com/package/pi-handoff-clipboard) (`package.json`) |
-| Package version | **0.1.21** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-29) |
+| Package version | **0.1.22** (`package.json`; latest `CHANGELOG.md` entry dated 2026-12-29) |
 | Development Pi SDK pins | **1.6.0** in `package.json` and `package-lock.json` |
-| Publication status | **0.1.18 is published on npm** (npm `latest`). `package.json` prepares 0.1.21, which is not yet published; publication stays a human-owned dispatch step per `docs/release.md`. `README.md` states that release path without naming a prepared version. |
+| Publication status | **0.1.18 is published on npm** (npm `latest`). `package.json` prepares 0.1.22, which is not yet published; publication stays a human-owned dispatch step per `docs/release.md`. `README.md` states that release path without naming a prepared version. |
 | Roadmap reviewed | 2026-12-29 |
 | Single command | `/handoff:copy` (clipboard-first; `README.md`) |
 | Release mechanism | `docs/release.md` documents explicit GitHub Actions `workflow_dispatch` and direct OTP `npm publish`; `README.md` describes publication as a human-owned dispatch step, and merging a version bump does not publish |
@@ -24,6 +24,9 @@ are targets, and any user-facing change still follows the
 
 - These entries follow `CHANGELOG.md`; they are not confirmation that a version
   was published.
+- **0.1.22** (2026-12-29) — recovered `grep` matches in extensionless files
+  (including drive-root paths) for `## Files involved` while keeping bare
+  `find`/`ls` filenames intact.
 - **0.1.21** (2026-12-29) — stopped reporting prompt-generation failures as
   clipboard failures in `/handoff:copy` and labelled them with a dedicated
   generation prefix while keeping clipboard failures on the existing one.
