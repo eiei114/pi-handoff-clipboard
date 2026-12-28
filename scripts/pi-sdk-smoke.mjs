@@ -318,11 +318,15 @@ function powerShell(executable, script, input) {
 }
 
 function getWindowsClipboardSnapshot(executable) {
+  // Keep $formats an array even when the clipboard is empty: PowerShell unrolls
+  // an empty `if` branch to $null, and piping that to Where-Object yields a
+  // null entry that makes `restorable` false on a fresh runner.
   const output = powerShell(executable, [
     "$ErrorActionPreference = 'Stop'",
     "Add-Type -AssemblyName System.Windows.Forms",
     "$data = [System.Windows.Forms.Clipboard]::GetDataObject()",
-    "$formats = if ($null -eq $data) { @() } else { @($data.GetFormats()) }",
+    "$formats = @()",
+    "if ($null -ne $data) { $formats = @($data.GetFormats()) }",
     "$textPresent = [System.Windows.Forms.Clipboard]::ContainsText()",
     "$textBase64 = if ($textPresent) { [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes([System.Windows.Forms.Clipboard]::GetText())) } else { $null }",
     "$supported = @('System.String', 'UnicodeText', 'Text', 'Locale', 'OEMText')",
