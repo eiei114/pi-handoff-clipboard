@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.1.23] - 2026-12-29
+
+### Changed
+
+- Pin development and smoke-test dependencies to Pi SDK 1.10.0; keep the public
+  peer dependency ranges unchanged.
+
 ## [0.1.22] - 2026-12-29
 
 ### Fixed
