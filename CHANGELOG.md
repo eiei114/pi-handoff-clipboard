@@ -4,15 +4,30 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
-## [0.1.21] - 2026-12-13
+## [0.1.22] - 2026-12-29
 
 ### Fixed
 
-- Recover `grep` matches in files without an extension into `## Files involved`: a `path:line:`
-  match whose path carries a separator (`src/Makefile:12:`, `scripts/pre-commit:3:`) is now
-  recorded, with the Windows drive prefix and the cwd-relative normalization unchanged. A dotless,
-  separator-free token (`error:12:`) stays prose, and the bare `find`/`ls` listing rules are
-  untouched.
+- Recover `grep` matches in files without an extension into `## Files involved`: a
+  `path:line:` match whose path carries a separator (`src/Makefile:12:`,
+  `scripts/pre-commit:3:`, `C:/Makefile:12:`) is now recorded, with the Windows drive
+  prefix and the cwd-relative normalization unchanged. A dotless, separator-free token
+  (`error:12:`) stays prose, and bare `find`/`ls` entries are left to the listing
+  parser so filenames such as `scripts/job:12` keep their identity.
+
+## [0.1.21] - 2026-12-29
+
+### Fixed
+
+- Stop reporting a prompt-generation failure as a clipboard failure in
+  `/handoff:copy`: an error from `generatePrompt` that reaches the command handler
+  (such as a provider with no usable API key, or a model/API failure escaping the
+  interactive loader) now notifies `Handoff prompt generation failed: <message>`,
+  so `Clipboard handoff failed:` stays reserved for the clipboard copy step and
+  handoff context preparation. Interactive model failures caught inside the loader
+  still show `Cancelled`, a missing model still shows `Select a model before
+  running /handoff:copy`, and success, empty-conversation and no-UI notices are
+  unchanged; the command still never throws out of its handler.
 
 ## [0.1.20] - 2026-12-09
 

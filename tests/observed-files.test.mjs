@@ -271,6 +271,19 @@ test("extractObservedPathsFromToolResult recovers an extensionless grep match wr
   assert.deepEqual(result, ["src/Makefile"]);
 });
 
+test("extractObservedPathsFromToolResult recovers drive-root extensionless grep matches", () => {
+  for (const matchedPath of ["C:/Makefile", "C:\\Makefile"]) {
+    const result = extractObservedPathsFromToolResult(
+      "grep",
+      {},
+      [{ type: "text", text: `${matchedPath}:12: target: build` }],
+      "C:/repo",
+    );
+
+    assert.deepEqual(result, ["C:/Makefile"]);
+  }
+});
+
 test("extractObservedPathsFromToolResult resolves an absolute extensionless grep match against cwd", () => {
   const cwd = nodePath.resolve(nodePath.parse(process.cwd()).root, "repo");
   const inside = nodePath.join(cwd, "Makefile");
@@ -299,6 +312,17 @@ test("extractObservedPathsFromToolResult leaves the bare listing path unchanged 
   );
 
   assert.deepEqual(result, ["scripts/pre-commit"]);
+});
+
+test("extractObservedPathsFromToolResult keeps listing filenames with numeric colon suffixes intact", () => {
+  const result = extractObservedPathsFromToolResult(
+    "find",
+    undefined,
+    [{ type: "text", text: "scripts/job:12\nscripts/run.sh:12" }],
+    "C:/repo",
+  );
+
+  assert.deepEqual(result, ["scripts/job:12", "scripts/run.sh:12"]);
 });
 
 test("extractObservedPathsFromToolResult keeps absolute and relative grep paths apart", () => {

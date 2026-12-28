@@ -206,12 +206,17 @@ function collectPathsFromText(
       continue;
     }
 
-    if (line.includes(":")) {
+    // `find`/`ls` output is a bare entry list: do not reinterpret a filename
+    // such as `scripts/job:12` as a `path:line:` match and lose its suffix.
+    if (!acceptBareEntries && line.includes(":")) {
       line = line.trim();
       const match = line.match(lineMatchRegex);
-      if (match?.[2] && looksLikeMatchedFilePath(match[2])) {
-        pushUnique(out, seen, normalizeObservedPath(`${match[1] ?? ""}${match[2]}`, cwd));
-        continue;
+      if (match?.[2]) {
+        const matchedPath = `${match[1] ?? ""}${match[2]}`;
+        if (looksLikeMatchedFilePath(matchedPath)) {
+          pushUnique(out, seen, normalizeObservedPath(matchedPath, cwd));
+          continue;
+        }
       }
     }
 
