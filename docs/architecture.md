@@ -12,6 +12,8 @@ This document describes the data flow behind `/handoff:copy`.
 4. The extension's `generatePrompt` function in `extensions/index.ts` sends the serialized conversation, observed files, and suggested skills to `buildGenerationMessage` and the handoff model. The result is normalized by `normalizeGeneratedPrompt`.
 5. If generation is not cancelled, `copyToClipboard(prompt)` copies the generated handoff prompt to the clipboard. The command then notifies the user of success or failure.
 
+Failure notices are labelled by cause. A missing model is rejected before generation with `Select a model before running /handoff:copy`, and an error from `generatePrompt` that reaches the command handler — such as `No API key for <provider>` thrown in `extensions/index.ts` — is reported as `Handoff prompt generation failed: <message>` (`PROMPT_GENERATION_FAILED_PREFIX`). Model failures caught inside the interactive loader resolve as `Cancelled`. `Clipboard handoff failed: <message>` (`CLIPBOARD_HANDOFF_FAILED_PREFIX`) covers the rest of the flow: handoff context preparation and the clipboard copy itself. The command never throws out of the handler.
+
 ## Observed-file tracking and recovery
 
 `extensions/index.ts` listens for both `tool_call` and `tool_result` events. When a tracked event yields paths, it appends a custom session entry with:
@@ -40,9 +42,17 @@ output cannot be attributed to files reliably.
 
 Text recovery has two shapes:
 
-- `grep` output is read as `path:line:` matches only, so prose is never treated as a path.
+- `grep` output is read as `path:line:` matches only, so prose is never treated as a path. The match
+  path counts as a file when it ends in an extension (`src/a.ts:12:`) or, for a file without an
+  extension, when its complete path carries a separator and no space (`src/Makefile:12:`,
+  `scripts/pre-commit:3:`, `C:/Makefile:12:`). A dotless, separator-free token (`error:12:`) and a
+  prose prefix that merely contains a slash (`Found in src/deep: 12 matches`) are ignored.
 - `find` and `ls` output is read as bare one-per-line entries. Entries ending in `/` (directories),
-  lines containing spaces, and prose such as `No files found matching pattern` are ignored.
+  lines containing spaces, and prose such as `No files found matching pattern` are ignored. A bare
+  extensionless entry without a separator (`Makefile`) stays unrecovered on purpose: that shape
+  shares `looksLikePath` with every other recorded value, and relaxing the predicate would also
+  admit prose tokens. Bare entries are not re-parsed as `path:line:` matches, so a filename with a
+  numeric colon suffix (`scripts/job:12`) keeps its full name.
 
 The `path` argument of `grep`, `find` and `ls` is a search root (a directory, or for `grep` possibly a
 file), so it is not recorded as an observed file; the file paths that come back in their results are.
