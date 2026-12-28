@@ -12,6 +12,8 @@ This document describes the data flow behind `/handoff:copy`.
 4. The extension's `generatePrompt` function in `extensions/index.ts` sends the serialized conversation, observed files, and suggested skills to `buildGenerationMessage` and the handoff model. The result is normalized by `normalizeGeneratedPrompt`.
 5. If generation is not cancelled, `copyToClipboard(prompt)` copies the generated handoff prompt to the clipboard. The command then notifies the user of success or failure.
 
+Failure notices are labelled by cause. A missing model is rejected before generation with `Select a model before running /handoff:copy`, and an error from `generatePrompt` that reaches the command handler — such as `No API key for <provider>` thrown in `extensions/index.ts` — is reported as `Handoff prompt generation failed: <message>` (`PROMPT_GENERATION_FAILED_PREFIX`). Model failures caught inside the interactive loader resolve as `Cancelled`. `Clipboard handoff failed: <message>` (`CLIPBOARD_HANDOFF_FAILED_PREFIX`) covers the rest of the flow: handoff context preparation and the clipboard copy itself. The command never throws out of the handler.
+
 ## Observed-file tracking and recovery
 
 `extensions/index.ts` listens for both `tool_call` and `tool_result` events. When a tracked event yields paths, it appends a custom session entry with:
